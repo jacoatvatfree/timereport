@@ -56,7 +56,7 @@ timr generate
 
 You'll be prompted to:
 
-1. Select a date range (current week, last week, or custom)
+1. Select a date range (yesterday, today, this week, last week, or custom)
 2. Choose data sources (GitHub, Slack, Orca)
 
 ### Quick Commands
@@ -64,6 +64,15 @@ You'll be prompted to:
 ```bash
 # Default mode (fastest)
 timr generate --default
+
+# Yesterday only, all sources
+timr generate --yesterday --all
+
+# Today only, all sources
+timr generate --today --all
+
+# This week (Monday to today; same as --current-week), all sources
+timr generate --this-week --all
 
 # Current week, all sources
 timr generate --current-week --all
@@ -223,6 +232,9 @@ Generate a time report.
 **Options:**
 
 - `--default` - Use defaults (current week, all sources, no prompts)
+- `--yesterday` - Use yesterday only (yesterday to yesterday)
+- `--today` - Use today only (today to today)
+- `--this-week` - Use this week (Monday to today; alias of `--current-week`)
 - `--current-week` - Use current week (Monday to today)
 - `--last-week` - Use last week (Monday-Sunday)
 - `--from <date>` - Start date (YYYY-MM-DD)
@@ -235,6 +247,8 @@ Generate a time report.
 - `-o, --output <file>` - Save report to file instead of stdout
 - `-v, --verbose` - Show detailed logs
 
+Date flags are mutually exclusive: combining `--yesterday`, `--today`, `--this-week`/`--current-week`, `--last-week`, or `--from`/`--to` (including via `--default`, which implies the current week) is an error. `--from` and `--to` must be used together.
+
 **Examples:**
 
 ```bash
@@ -243,6 +257,15 @@ timr generate --default
 
 # Interactive mode
 timr generate
+
+# Yesterday only, all sources
+timr generate --yesterday --all
+
+# Today only, all sources
+timr generate --today --all
+
+# This week (Monday to today), all sources
+timr generate --this-week --all
 
 # Current week, all sources
 timr generate --current-week --all
