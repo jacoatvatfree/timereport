@@ -1,5 +1,10 @@
 import inquirer from "inquirer";
-import { getCurrentWeek, getLastWeek } from "../utils/dates.js";
+import {
+  getCurrentWeek,
+  getLastWeek,
+  getToday,
+  getYesterday,
+} from "../utils/dates.js";
 import { loadConfig, saveConfig } from "../utils/config.js";
 import { ERRORS } from "../constants.js";
 
@@ -10,14 +15,20 @@ export async function promptForDateRange() {
       name: "dateOption",
       message: "Select time period:",
       choices: [
-        { name: "Current week (Monday to today)", value: "current" },
+        { name: "Yesterday", value: "yesterday" },
+        { name: "Today", value: "today" },
+        { name: "This week (Monday to today)", value: "current" },
         { name: "Last week (Monday-Sunday)", value: "last" },
         { name: "Custom date range", value: "custom" },
       ],
     },
   ]);
 
-  if (dateOption === "current") {
+  if (dateOption === "yesterday") {
+    return getYesterday();
+  } else if (dateOption === "today") {
+    return getToday();
+  } else if (dateOption === "current") {
     return getCurrentWeek();
   } else if (dateOption === "last") {
     return getLastWeek();

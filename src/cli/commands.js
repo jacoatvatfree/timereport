@@ -10,7 +10,7 @@ import {
   promptForGitHubOrg,
   promptForConfig,
 } from "./prompts.js";
-import { resolveDateRange } from "./flags.js";
+import { resolveDateRange, validateDateFlags } from "./flags.js";
 import { fetchGitHubData } from "../sources/github.js";
 import { loadSlackHuddles, shouldUseSlackBackup } from "../sources/slack.js";
 import { fetchOrcaData } from "../sources/orca.js";
@@ -30,6 +30,16 @@ export async function generateCommand(options) {
     setVerbose(true);
   }
 
+  // Reject conflicting date flags (e.g. --today with --last-week).
+  // Runs after --default expansion, so --default --today is a conflict too.
+  try {
+    validateDateFlags(options);
+  } catch (err) {
+    error(err.message);
+    process.exitCode = 1;
+    return;
+  }
+
   // Load config
   let config = await loadConfig();
 
@@ -42,7 +52,14 @@ export async function generateCommand(options) {
 
   // Determine date range
   let dateRange;
-  if (options.currentWeek || options.lastWeek || (options.from && options.to)) {
+  if (
+    options.yesterday ||
+    options.today ||
+    options.thisWeek ||
+    options.currentWeek ||
+    options.lastWeek ||
+    (options.from && options.to)
+  ) {
     dateRange = resolveDateRange(options);
   } else {
     if (shouldPrompt() && !options.default) {

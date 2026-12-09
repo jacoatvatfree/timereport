@@ -1,11 +1,28 @@
 import {
   startOfWeek,
   endOfWeek,
+  subDays,
   subWeeks,
   format,
   parse,
   isValid,
 } from "date-fns";
+
+export function getYesterday() {
+  const yesterday = format(subDays(new Date(), 1), "yyyy-MM-dd");
+  return {
+    startDate: yesterday,
+    endDate: yesterday,
+  };
+}
+
+export function getToday() {
+  const today = format(new Date(), "yyyy-MM-dd");
+  return {
+    startDate: today,
+    endDate: today,
+  };
+}
 
 export function getCurrentWeek() {
   const today = new Date();
@@ -14,6 +31,11 @@ export function getCurrentWeek() {
     startDate: format(monday, "yyyy-MM-dd"),
     endDate: format(today, "yyyy-MM-dd"),
   };
+}
+
+// Alias for getCurrentWeek(): Monday to today.
+export function getThisWeek() {
+  return getCurrentWeek();
 }
 
 export function getLastWeek() {
