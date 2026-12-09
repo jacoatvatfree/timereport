@@ -5,7 +5,7 @@ export const DEFAULTS = {
   DATE_FORMAT: "dd MMM yyyy, HH:mm",
   CONFIG_FILE: ".timrrc",
   ORCA_IDLE_GAP_MINUTES: 5,
-  ORCA_MIN_SESSION_MINUTES: 1,
+  ORCA_MIN_SESSION_MINUTES: 15,
 };
 
 export const CONFIG_KEYS = {

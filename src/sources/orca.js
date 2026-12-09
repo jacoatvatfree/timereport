@@ -3,6 +3,7 @@ import os from "os";
 import path from "path";
 import { verbose, warn, info } from "../utils/logger.js";
 import { parseDate, dateToTimestamp } from "../utils/dates.js";
+import { mergeOverlappingSessions } from "../utils/sessions.js";
 import { DEFAULTS } from "../constants.js";
 
 /**
@@ -18,7 +19,18 @@ import { DEFAULTS } from "../constants.js";
  *
  * Active is the default because a timesheet should reflect work done, not
  * elapsed wall clock. Set `orcaMeasure` to "span" to bill elapsed time instead.
+ *
+ * Each reported entry is at least `orcaMinSessionMinutes` long (default 15):
+ * shorter windows keep their start time and have their end extended, capped
+ * at the end of the reporting range. Windows under one minute are dropped
+ * instead of being padded up. After padding, overlapping entries for the
+ * same conversation are merged into one; entries for different
+ * conversations may still overlap each other.
  */
+
+// Windows shorter than this are activity blips, not work sessions, and are
+// dropped rather than padded up to the minimum entry length.
+const MIN_WINDOW_MS = 60 * 1000;
 
 const DB_NAME = "agent-session-domain.db";
 
@@ -36,8 +48,11 @@ export async function fetchOrcaData(startDate, endDate, config = {}) {
   const minMinutes = Number(config.orcaMinSessionMinutes) >= 0
     ? Number(config.orcaMinSessionMinutes)
     : DEFAULTS.ORCA_MIN_SESSION_MINUTES;
+  const padMs = minMinutes * 60 * 1000;
 
-  verbose(`Reading Orca sessions from ${dbPath} (measure=${measure})`);
+  verbose(
+    `Reading Orca sessions from ${dbPath} (measure=${measure}, minEntryMinutes=${minMinutes})`,
+  );
 
   const { DatabaseSync } = await import("node:sqlite");
   let db;
@@ -68,7 +83,7 @@ export async function fetchOrcaData(startDate, endDate, config = {}) {
         rangeEnd,
       });
 
-      const usable = windows.filter((w) => w.end - w.start >= minMinutes * 60 * 1000);
+      const usable = windows.filter((w) => w.end - w.start >= MIN_WINDOW_MS);
       if (usable.length === 0) continue;
 
       const name = taskName(session);
@@ -78,15 +93,30 @@ export async function fetchOrcaData(startDate, endDate, config = {}) {
       const task = byTask.get(name);
 
       for (const window of usable) {
+        // Pad short entries up to the minimum length by extending the end
+        // (start unchanged), without crossing the reporting range end.
+        let end = window.end;
+        if (padMs > 0) {
+          end = Math.max(
+            window.start,
+            Math.min(Math.max(end, window.start + padMs), rangeEnd),
+          );
+        }
         task.sessions.push({
           start: dateToTimestamp(new Date(window.start)),
-          end: dateToTimestamp(new Date(window.end)),
+          end: dateToTimestamp(new Date(end)),
         });
       }
       task.sort_timestamp = Math.min(
         task.sort_timestamp || Infinity,
         dateToTimestamp(new Date(usable[0].start)),
       );
+    }
+
+    // Padding can make entries of the same conversation overlap; merge
+    // those. Different conversations stay separate tasks and may overlap.
+    for (const task of byTask.values()) {
+      task.sessions = mergeOverlappingSessions(task.sessions);
     }
 
     const tasks = [...byTask.values()];

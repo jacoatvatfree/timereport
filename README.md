@@ -201,6 +201,24 @@ export GITHUB_ORG='mycompany'
     - 21 Apr 2026, 14:00, 60 min
 ```
 
+### Orca Sessions
+
+**How it works:**
+
+- Reads agent sessions from the local Orca session store (no network)
+- Bills active time by default (idle gaps over 5 minutes dropped); set `orcaMeasure=span` in `~/.timrrc` to bill elapsed time instead
+- Drops activity blips under 1 minute
+- Every entry is at least 15 minutes long: shorter entries keep their start time and are extended at the end (capped at the end of the reporting range). Tune with `orcaMinSessionMinutes` in `~/.timrrc` (0 disables padding)
+- Overlapping entries for the same conversation are merged into one; entries for different conversations may overlap
+
+**Example output:**
+
+```yaml
+- taskName: "Fix login bug #timereport"
+  focus:
+    - 21 Apr 2026, 09:15, 15 min
+```
+
 ## Output Format
 
 The generated report uses a YAML-like format:
@@ -330,11 +348,20 @@ timr config --get slackUserId
 5. Preserves actual huddle duration
 6. Creates backup and deletes main file after processing
 
+### Orca Pipeline
+
+1. Reads turns and observed activity from the local Orca session store
+2. Splits turns into active windows (idle gaps over 5 minutes dropped), unless `orcaMeasure=span`
+3. Drops windows under 1 minute
+4. Pads each entry at the end to at least 15 minutes (`orcaMinSessionMinutes`), capped at the end of the reporting range
+5. Merges overlapping entries within the same conversation; different conversations may overlap
+
 ### Session Merging
 
 - Multiple commits within overlapping 30-minute windows merge into longer sessions
 - Example: Commits at 09:15 and 09:30 → single 45-minute session (08:45-09:30)
 - Applied per task (doesn't merge across different PRs)
+- Orca entries are first padded to at least 15 minutes, then overlapping entries for the same conversation are merged the same way
 
 ### Eng Tag Extraction
 
