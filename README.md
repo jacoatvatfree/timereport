@@ -196,7 +196,7 @@ export GITHUB_ORG='mycompany'
 **Example output:**
 
 ```yaml
-- taskName: "Slack huddle #meetings"
+- taskName: "Slack huddle #support"
   focus:
     - 21 Apr 2026, 14:00, 60 min
 ```
@@ -215,7 +215,7 @@ tasks:
     focus:
       - 21 Apr 2026, 08:30, 60 min
       - 21 Apr 2026, 14:15, 45 min
-  - taskName: "Slack huddle #meetings"
+  - taskName: "Slack huddle #support"
     focus:
       - 21 Apr 2026, 10:00, 30 min
   - taskName: "Fix CSS layout bug #eng789"
@@ -326,7 +326,7 @@ timr config --get slackUserId
 1. Loads huddles from `slack_huddles.json` file
 2. Filters by your Slack user ID
 3. Filters by date range
-4. Labels all huddles as "Slack huddle #meetings"
+4. Labels all huddles as "Slack huddle #support"
 5. Preserves actual huddle duration
 6. Creates backup and deletes main file after processing
 

@@ -108,7 +108,7 @@ export async function loadSlackHuddles(
 
   // Convert to task format
   const tasks = filtered.map((huddle) => ({
-    name: "Slack huddle #meetings",
+    name: "Slack huddle #support",
     sessions: [
       {
         start: huddle.date_start,
