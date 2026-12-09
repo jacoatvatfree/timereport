@@ -1,7 +1,7 @@
 {
   "name": "timereport",
   "version": "1.0.0",
-  "description": "Generate time reports from GitHub commits, Slack huddles, and calendar events",
+  "description": "Generate time reports from GitHub commits, Slack huddles, and Orca sessions",
   "type": "module",
   "bin": {
     "timr": "./bin/timr.js"
@@ -16,12 +16,12 @@
     "timesheet",
     "github",
     "slack",
-    "calendar"
+    "orca"
   ],
   "author": "",
   "license": "ISC",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.5.0"
   },
   "dependencies": {
     "commander": "^12.0.0",

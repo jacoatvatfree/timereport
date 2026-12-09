@@ -4,7 +4,7 @@ import { generateCommand, configCommand } from "../src/cli/commands.js";
 
 program
   .name("timr")
-  .description("Generate time reports from GitHub, Slack, and Calendar")
+  .description("Generate time reports from GitHub, Slack, and Orca")
   .version("1.0.0");
 
 program
@@ -17,7 +17,7 @@ program
   .option("--to <date>", "End date (YYYY-MM-DD)")
   .option("--github", "Include GitHub commits")
   .option("--slack", "Include Slack huddles")
-  .option("--calendar", "Include calendar events")
+  .option("--orca", "Include Orca agent sessions")
   .option("--all", "Include all sources (default if none specified)")
   .option("--use-backup", "Use slack_huddles.json.bak if main file not found")
   .option("-o, --output <file>", "Output file path")

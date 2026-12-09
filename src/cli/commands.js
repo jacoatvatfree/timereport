@@ -13,7 +13,7 @@ import {
 import { resolveDateRange } from "./flags.js";
 import { fetchGitHubData } from "../sources/github.js";
 import { loadSlackHuddles, shouldUseSlackBackup } from "../sources/slack.js";
-import { fetchCalendarEvents } from "../sources/calendar.js";
+import { fetchOrcaData } from "../sources/orca.js";
 import { formatTimeReport } from "../formatters/yaml.js";
 import { getCurrentWeek } from "../utils/dates.js";
 import { ERRORS } from "../constants.js";
@@ -57,19 +57,19 @@ export async function generateCommand(options) {
 
   // Determine sources
   let sources;
-  if (options.github || options.slack || options.calendar) {
+  if (options.github || options.slack || options.orca) {
     sources = [];
     if (options.github) sources.push("github");
     if (options.slack) sources.push("slack");
-    if (options.calendar) sources.push("calendar");
+    if (options.orca) sources.push("orca");
   } else if (options.all) {
-    sources = ["github", "slack", "calendar"];
+    sources = ["github", "slack", "orca"];
   } else {
     if (shouldPrompt() && !options.default) {
       sources = await promptForSources();
     } else {
       // Non-interactive or --default flag, use all sources
-      sources = ["github", "slack", "calendar"];
+      sources = ["github", "slack", "orca"];
     }
   }
 
@@ -143,18 +143,18 @@ export async function generateCommand(options) {
     }
   }
 
-  if (sources.includes("calendar")) {
-    const spinner = ora("Fetching calendar events...").start();
+  if (sources.includes("orca")) {
+    const spinner = ora("Reading Orca agent sessions...").start();
     try {
-      const tasks = await fetchCalendarEvents(
+      const tasks = await fetchOrcaData(
         dateRange.startDate,
         dateRange.endDate,
         config,
       );
       allTasks.push(...tasks);
-      spinner.succeed(`Found ${tasks.length} calendar events`);
+      spinner.succeed(`Found ${tasks.length} Orca tasks`);
     } catch (err) {
-      spinner.fail(`Calendar fetch failed: ${err.message}`);
+      spinner.fail(`Orca read failed: ${err.message}`);
       if (options.verbose) {
         console.error(err);
       }

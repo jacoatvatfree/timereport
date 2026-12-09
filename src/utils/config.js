@@ -27,11 +27,11 @@ export async function loadConfig() {
   if (process.env[ENV_VARS.GITHUB_ORG]) {
     config.githubOrg = process.env[ENV_VARS.GITHUB_ORG];
   }
-  if (process.env[ENV_VARS.NYLAS_API_KEY]) {
-    config.nylasApiKey = process.env[ENV_VARS.NYLAS_API_KEY];
+  if (process.env[ENV_VARS.ORCA_DB_PATH]) {
+    config.orcaDbPath = process.env[ENV_VARS.ORCA_DB_PATH];
   }
-  if (process.env[ENV_VARS.NYLAS_GRANT_ID]) {
-    config.nylasGrantId = process.env[ENV_VARS.NYLAS_GRANT_ID];
+  if (process.env[ENV_VARS.ORCA_MEASURE]) {
+    config.orcaMeasure = process.env[ENV_VARS.ORCA_MEASURE];
   }
 
   // Apply defaults for missing values
