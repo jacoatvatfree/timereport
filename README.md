@@ -1,6 +1,6 @@
 # Time Report Generator (`timr`)
 
-Generate time entry reports from your GitHub commits, Slack huddles, and calendar events.
+Generate time entry reports from your GitHub commits, Slack huddles, and Orca sessions.
 
 ## Overview
 
@@ -11,7 +11,7 @@ Generate time entry reports from your GitHub commits, Slack huddles, and calenda
 - **Default Mode**: Fastest workflow with `--default` flag (current week, all sources, no prompts)
 - **GitHub Integration**: Automatically fetch commits from PRs, group by task, merge overlapping work sessions
 - **Slack Huddles**: Import huddle participation data from Slack
-- **Calendar Events**: Sync busy time from Google Calendar, Outlook, or Exchange (via Nylas API)
+- **Orca Sessions**: Import local Orca agent session data
 - **Smart Session Merging**: Multiple commits close together become one continuous work session
 - **Eng Tag Extraction**: Automatically extracts project tags (e.g., `#eng707`) from PR titles
 - **Interactive CLI**: User-friendly prompts for date ranges and data sources
@@ -22,11 +22,10 @@ Generate time entry reports from your GitHub commits, Slack huddles, and calenda
 
 ### Requirements
 
-- Node.js >= 18.0.0
+- Node.js >= 22.5.0 (the Orca source uses the built-in `node:sqlite` module)
 - [GitHub CLI](https://cli.github.com/) (`gh`) installed and authenticated
 - Access to your GitHub organization
 - (Optional) Slack bookmarklet for huddles data
-- (Optional) Nylas API credentials for calendar integration
 
 ### Install
 
@@ -58,7 +57,7 @@ timr generate
 You'll be prompted to:
 
 1. Select a date range (current week, last week, or custom)
-2. Choose data sources (GitHub, Slack, Calendar)
+2. Choose data sources (GitHub, Slack, Orca)
 
 ### Quick Commands
 
@@ -97,8 +96,6 @@ You'll be asked for:
 - **Slack User ID**: Find it in Slack (Profile → More → Copy member ID)
 - **GitHub Organization**: Your company's GitHub org name
 - **Slack Huddles Path**: Where `slack_huddles.json` is saved (default: `~/Downloads`)
-- **Nylas API Key** (optional): For calendar integration
-- **Nylas Grant ID** (optional): For calendar integration
 
 ### Manual Configuration
 
@@ -123,9 +120,7 @@ Config is stored in `~/.timrrc` (JSON format):
 {
   "slackUserId": "U03H3A69E2D",
   "githubOrg": "vatfree",
-  "slackHuddlesPath": "~/Downloads",
-  "nylasApiKey": "nyk_v0_...",
-  "nylasGrantId": "b8c34627-..."
+  "slackHuddlesPath": "~/Downloads"
 }
 ```
 
@@ -137,8 +132,6 @@ Environment variables override config file values:
 export SLACK_USER_ID='U03H3A69E2D'
 export SLACK_HUDDLES_PATH='~/Downloads'
 export GITHUB_ORG='mycompany'
-export NYLAS_API_KEY='nyk_v0_...'
-export NYLAS_GRANT_ID='b8c34627-...'
 ```
 
 ## Data Sources
@@ -199,37 +192,6 @@ export NYLAS_GRANT_ID='b8c34627-...'
     - 21 Apr 2026, 14:00, 60 min
 ```
 
-### Calendar Events (via Nylas)
-
-**How it works:**
-
-- Fetches events from Nylas API (unified calendar API)
-- Supports Google Calendar, Outlook, Exchange, and more
-- Only includes "busy" events (excludes free time)
-- Excludes cancelled events
-- Uses actual event titles
-
-**Setup:**
-
-1. Sign up at [Nylas Dashboard](https://dashboard.nylas.com) (free for up to 5 accounts)
-2. Create a new application
-3. Connect your Google Calendar or other calendar provider
-4. Get your API key from Settings
-5. Get your grant ID after connecting a calendar
-6. Configure in `timr`:
-   ```bash
-   timr config --set nylasApiKey=nyk_v0_...
-   timr config --set nylasGrantId=b8c34627-...
-   ```
-
-**Example output:**
-
-```yaml
-- taskName: "Team Standup #meetings"
-  focus:
-    - 21 Apr 2026, 11:00, 30 min
-```
-
 ## Output Format
 
 The generated report uses a YAML-like format:
@@ -247,9 +209,6 @@ tasks:
   - taskName: "Slack huddle #meetings"
     focus:
       - 21 Apr 2026, 10:00, 30 min
-  - taskName: "Team Standup #meetings"
-    focus:
-      - 21 Apr 2026, 11:00, 15 min
   - taskName: "Fix CSS layout bug #eng789"
     focus:
       - 21 Apr 2026, 15:00, 90 min
@@ -270,7 +229,7 @@ Generate a time report.
 - `--to <date>` - End date (YYYY-MM-DD)
 - `--github` - Include GitHub commits
 - `--slack` - Include Slack huddles
-- `--calendar` - Include calendar events
+- `--orca` - Include Orca agent sessions
 - `--all` - Include all sources (default if none specified)
 - `--use-backup` - Use `slack_huddles.json.bak` if main file not found
 - `-o, --output <file>` - Save report to file instead of stdout
@@ -348,14 +307,6 @@ timr config --get slackUserId
 5. Preserves actual huddle duration
 6. Creates backup and deletes main file after processing
 
-### Calendar Pipeline
-
-1. Fetches events from Nylas API using your credentials
-2. Filters by date range and busy status
-3. Excludes cancelled events
-4. Uses actual meeting titles with `#meetings` hashtag
-5. Preserves actual event duration
-
 ### Session Merging
 
 - Multiple commits within overlapping 30-minute windows merge into longer sessions
@@ -390,18 +341,6 @@ To find your ID in Slack: Profile → More → Copy member ID
    timr config --set slackHuddlesPath=~/Documents
    ```
 
-### "Nylas credentials not configured"
-
-This is informational - calendar integration is optional. To enable:
-
-1. Sign up at https://dashboard.nylas.com
-2. Connect your calendar and get credentials
-3. Configure:
-   ```bash
-   timr config --set nylasApiKey=nyk_v0_...
-   timr config --set nylasGrantId=b8c34627-...
-   ```
-
 ### "Could not get git user email"
 
 Configure your git email:
@@ -420,7 +359,7 @@ gh auth login
 
 ### Empty Output
 
-- Check you have commits/huddles/events in the specified date range
+- Check you have commits/huddles/sessions in the specified date range
 - Verify `gh` is authenticated: `gh auth status`
 - Run with `-v` flag to see detailed logs
 - Check stderr for error messages
@@ -435,7 +374,6 @@ You can import and use `timr` functions in your own Node.js code:
 import {
   fetchGitHubData,
   loadSlackHuddles,
-  fetchCalendarEvents,
   formatTimeReport,
 } from "timereport";
 
@@ -497,7 +435,7 @@ timereport/
 │   ├── sources/
 │   │   ├── github.js            # GitHub data fetcher
 │   │   ├── slack.js             # Slack huddles loader
-│   │   └── calendar.js          # Nylas calendar fetcher
+│   │   └── orca.js              # Orca agent session loader
 │   ├── formatters/
 │   │   └── yaml.js              # YAML-like formatter
 │   ├── utils/

@@ -51,7 +51,7 @@ export async function promptForSources() {
       choices: [
         { name: "GitHub commits", value: "github", checked: true },
         { name: "Slack huddles", value: "slack", checked: true },
-        { name: "Calendar events", value: "calendar", checked: true },
+        { name: "Orca agent sessions", value: "orca", checked: true },
       ],
       validate: (input) => input.length > 0 || "Select at least one source",
     },
@@ -97,18 +97,6 @@ export async function promptForConfig() {
       name: "slackHuddlesPath",
       message: "Slack huddles file path:",
       default: "~/Downloads",
-    },
-    {
-      type: "input",
-      name: "nylasApiKey",
-      message: "Nylas API Key (optional, press Enter to skip):",
-      default: process.env.NYLAS_API_KEY,
-    },
-    {
-      type: "input",
-      name: "nylasGrantId",
-      message: "Nylas Grant ID (optional, press Enter to skip):",
-      default: process.env.NYLAS_GRANT_ID,
     },
   ]);
 

@@ -5,7 +5,8 @@
 - **npm package**: `timereport`
 - **CLI command**: `timr`
 - **Type**: ES Modules (`"type": "module"` in package.json)
-- **Node requirement**: >= 18.0.0 (for native fetch)
+- **Node requirement**: >= 22.5.0 (`.nvmrc` pins 26; the Orca source needs the built-in
+  `node:sqlite` module, added in 22.5)
 
 ## Development Setup
 
@@ -35,7 +36,7 @@ The `--default` flag skips all prompts including first-run config setup.
 
 ## Configuration Priority (highest to lowest)
 
-1. Environment variables (`SLACK_USER_ID`, `GITHUB_ORG`, `NYLAS_API_KEY`, `NYLAS_GRANT_ID`, `SLACK_HUDDLES_PATH`)
+1. Environment variables (`SLACK_USER_ID`, `GITHUB_ORG`, `SLACK_HUDDLES_PATH`)
 2. `~/.timrrc` (JSON file created by `timr config --init`)
 3. Built-in defaults (`GITHUB_ORG='vatfree'`, `SLACK_HUDDLES_PATH='~/Downloads'`)
 
@@ -46,7 +47,7 @@ Use `.envrc` for local development (already in `.gitignore`).
 ```
 bin/timr.js           → CLI entry (Commander.js)
 src/cli/commands.js   → generateCommand(), configCommand()
-src/sources/          → Data fetchers (github.js, slack.js, calendar.js)
+src/sources/          → Data fetchers (github.js, slack.js, orca.js)
 src/formatters/       → YAML output
 src/utils/            → Shared utilities
 python-scripts/       → Archived originals (reference only, not executable)
@@ -70,13 +71,6 @@ python-scripts/       → Archived originals (reference only, not executable)
 - In interactive mode: prompts to use `.bak` if main file missing
 - In non-interactive or `--default`: auto-uses `.bak` without prompt
 
-### Calendar (Nylas API)
-
-- **FAST**: Single API call
-- Optional - gracefully skips if credentials not set
-- Uses native `fetch()` (Node 18+)
-- Only fetches "busy" events, excludes cancelled
-
 ## Code Conventions
 
 - **Logging**: Use `src/utils/logger.js` (info, warn, error, verbose, success) - NOT console.log
@@ -87,7 +81,7 @@ python-scripts/       → Archived originals (reference only, not executable)
 ## Common Gotchas
 
 - **GitHub fetch is slow** - queries all repos in org (~126 for vatfree), may take 30-60s
-- **Slack/Calendar are fast** - local file read and single API call, both instant
+- **Slack/Orca are fast** - local file reads, both instant
 - **`--default` flag** sets `--current-week`, `--all`, and `--use-backup` internally in `commands.js`
 - **First-run config wizard** is skipped if `--default` flag used or stdout is not a TTY
 - **Slack backup prompt** only shows in interactive (TTY) mode unless `--use-backup` flag set
